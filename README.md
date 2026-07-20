@@ -20,6 +20,17 @@ validation fails.
 Secrets are excluded. Git history, tests, infrastructure, and source travel
 with the folder.
 
+Some USB filesystems do not record file ownership. If Git reports `dubious
+ownership` while working directly on the USB, run commands with the exact
+current path, for example:
+
+```powershell
+git -c safe.directory="$PWD" status
+```
+
+Do not add a broad wildcard safe-directory exception. After copying the folder
+to a normal SSD/HDD filesystem, Git should use the destination's ownership.
+
 ## Architecture
 
 `backlog -> LangGraph plan -> policy/approval gate -> implementation -> tests -> PR`
