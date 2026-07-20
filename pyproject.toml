@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "delivery-graph"
+version = "0.1.0"
+description = "Guardrailed LangGraph delivery pipeline for real backlog work"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["boto3>=1.40", "langgraph>=0.6", "pydantic>=2.11", "typer>=0.16"]
+
+[project.optional-dependencies]
+rpa = ["playwright>=1.54"]
+dev = ["pytest>=8.4", "ruff>=0.12"]
+
+[project.scripts]
+delivery-graph = "delivery_graph.cli:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

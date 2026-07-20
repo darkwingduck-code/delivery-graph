@@ -1,0 +1,21 @@
+{
+  "Comment": "Run a guarded delivery worker on ECS with bounded retries",
+  "StartAt": "RunWorker",
+  "States": {
+    "RunWorker": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::ecs:runTask.sync",
+      "Arguments": {
+        "LaunchType": "FARGATE",
+        "Cluster": "${ClusterArn}",
+        "TaskDefinition": "${TaskDefinitionArn}",
+        "NetworkConfiguration": "${NetworkConfiguration}"
+      },
+      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 5, "MaxAttempts": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "Failed"}],
+      "Next": "Succeeded"
+    },
+    "Succeeded": {"Type": "Succeed"},
+    "Failed": {"Type": "Fail"}
+  }
+}

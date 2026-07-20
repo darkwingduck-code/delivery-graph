@@ -1,0 +1,36 @@
+# Delivery Graph
+
+A portable, guardrailed software-delivery pipeline built with LangGraph, Amazon
+Bedrock, GitHub, optional Playwright RPA, and AWS Step Functions/ECS.
+
+## Safety model
+
+The graph requires acceptance criteria, enforces token/file budgets, defaults
+to dry-run, and requires human approval. It stops when work is missing or
+validation fails.
+
+## Resume on another PC
+
+1. Copy this entire folder from the USB drive to an SSD/HDD.
+2. Install Python 3.11+, Git, GitHub CLI, and optionally AWS CLI.
+3. Run `powershell -ExecutionPolicy Bypass -File .\bootstrap.ps1`.
+4. Copy `.env.example` to `.env` and fill in non-secret configuration.
+5. Authenticate with `gh auth login` and your normal AWS credential provider.
+
+Secrets are excluded. Git history, tests, infrastructure, and source travel
+with the folder.
+
+## Architecture
+
+`backlog -> LangGraph plan -> policy/approval gate -> implementation -> tests -> PR`
+
+Step Functions runs the worker on ECS/Fargate with retries. Bedrock uses the
+Converse API. Playwright is optional for systems without an API.
+
+## Local validation
+
+```powershell
+python -m pip install -e ".[dev]"
+ruff check .
+pytest
+```
