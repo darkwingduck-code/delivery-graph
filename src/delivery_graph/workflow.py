@@ -17,7 +17,13 @@ def build_graph(
     policy: Policy,
 ):
     def plan(state: DeliveryState) -> DeliveryState:
-        result = planner.plan(state["objective"], state["acceptance_criteria"])
+        try:
+            result = planner.plan(state["objective"], state["acceptance_criteria"])
+        except Exception as error:  # planner is an external-system boundary
+            return {
+                "status": "blocked",
+                "audit": [*state.get("audit", []), f"planning-failed:{type(error).__name__}"],
+            }
         return {
             "plan": result["plan"],
             "planned_files": result.get("planned_files", []),
@@ -27,6 +33,8 @@ def build_graph(
         }
 
     def gate(state: DeliveryState) -> DeliveryState:
+        if state.get("status") == "blocked":
+            return {"audit": state.get("audit", [])}
         violations = policy_violations(state, policy)
         if violations:
             return {"status": "blocked", "audit": [*state.get("audit", []), *violations]}

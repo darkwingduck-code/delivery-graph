@@ -21,3 +21,31 @@ def test_dry_run_reaches_validated_without_publishing() -> None:
     assert result["status"] == "validated"
     assert result["checks_passed"] is True
     assert "dry-run" in result["audit"]
+
+
+class FailingPlanner:
+    def plan(self, objective, criteria):
+        raise ValueError("response contained a secret that must not reach the audit log")
+
+
+def test_planning_failure_blocks_with_a_sanitized_audit_event() -> None:
+    graph = build_graph(
+        FailingPlanner(),
+        lambda state: "patch",
+        lambda state: True,
+        lambda state: "url",
+        Policy(),
+    )
+
+    result = graph.invoke({
+        "task_id": "T-2",
+        "repository": "owner/repo",
+        "objective": "Add a tested feature",
+        "acceptance_criteria": ["tests pass"],
+        "approval": "approved",
+        "audit": [],
+        "status": "received",
+    })
+
+    assert result["status"] == "blocked"
+    assert result["audit"] == ["planning-failed:ValueError"]

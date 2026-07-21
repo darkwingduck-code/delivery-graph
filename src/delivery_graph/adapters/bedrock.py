@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from delivery_graph.models import DeliveryPlan
+
 
 class BedrockPlanner:
     def __init__(self, model_id: str, client: Any) -> None:
@@ -20,4 +22,5 @@ class BedrockPlanner:
             inferenceConfig={"maxTokens": 2000, "temperature": 0.1},
         )
         text = response["output"]["message"]["content"][0]["text"]
-        return json.loads(text)
+        payload = json.loads(text)
+        return DeliveryPlan.model_validate(payload).model_dump()
