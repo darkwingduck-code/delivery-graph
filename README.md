@@ -7,7 +7,10 @@ Bedrock, GitHub, optional Playwright RPA, and AWS Step Functions/ECS.
 
 The graph requires acceptance criteria, enforces token/file budgets, defaults
 to dry-run, and requires human approval. It stops when work is missing or
-validation fails.
+validation fails. Planner output is schema-validated before it reaches the
+policy gate: unknown fields, negative token estimates, blank plans, and paths
+that escape the repository are rejected. Failure audit events include only the
+exception type so provider responses and secrets cannot leak into logs.
 
 ## Resume on another PC
 
