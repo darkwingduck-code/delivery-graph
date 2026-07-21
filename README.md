@@ -45,3 +45,22 @@ python -m pip install -e ".[dev]"
 ruff check .
 pytest
 ```
+
+## Local policy check
+
+The installed package exposes a deterministic policy checker. It does not call
+AWS, GitHub, a model, or an RPA adapter, so a plan can be inspected before any
+external side effect is possible.
+
+```powershell
+delivery-graph check `
+  --objective "Add a tested CLI" `
+  --criterion "tests pass" `
+  --planned-file "src/delivery_graph/cli.py" `
+  --estimated-tokens 500 `
+  --approved
+```
+
+The command prints JSON and exits with code `0` when the plan is allowed. It
+exits with code `1` and lists every policy violation when approval, acceptance
+criteria, or configured budgets are missing.
